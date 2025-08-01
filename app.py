@@ -2,7 +2,33 @@ import pickle
 import numpy as np
 import streamlit as st
 
-st.header("Book Recommender System")
+# Page Config
+st.set_page_config(page_title="Book Recommender", layout="wide")
+
+# Custom CSS for spacing and responsiveness
+st.markdown("""
+    <style>
+        .block-container {
+            padding: 2rem 2rem 2rem 2rem;
+        }
+        .stSelectbox label {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .recommendation-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        @media (max-width: 768px) {
+            .stColumns {
+                display: block;
+            }
+        }
+    </style>
+""", unsafe_allow_html=True)
+
+st.header("📚 Book Recommender System")
 
 # Load the model and data
 model = pickle.load(open('artifacts/model.pkl', 'rb'))
@@ -15,12 +41,12 @@ def fetch_poster(suggestion):
     ids_index = []
     poster_url = []
 
-    for book_id in suggestion[0]:  # Access the first element of the suggestion array
+    for book_id in suggestion[0]:
         book_name.append(book_pivot.index[book_id])
 
     for name in book_name:
         ids = np.where(final_rating['title'] == name)[0]
-        if ids.size > 0:  # Check if ids is not empty
+        if ids.size > 0:
             ids_index.append(ids[0])
 
     for idx in ids_index:
@@ -37,7 +63,7 @@ def recommend_books(book_name):
 
         poster_url = fetch_poster(suggestion)
 
-        for i in range(len(suggestion[0])):  # Access the first element of the suggestion array
+        for i in range(len(suggestion[0])):
             books = book_pivot.index[suggestion[0][i]]
             book_list.append(books)
 
@@ -47,28 +73,18 @@ def recommend_books(book_name):
         return None, None
 
 selected_books = st.selectbox(
-    "Type or select a book from the dropdown",
+    "🔍 Search and select a book",
     books_name
 )
 
-if st.button('Show Recommendations'):
+if st.button('📖 Show Recommendations'):
     recommendation_books, poster_url = recommend_books(selected_books)
     if recommendation_books and poster_url:
-        col1, col2, col3, col4, col5 = st.columns(5)
-        with col1:
-            st.text(recommendation_books[1])
-            st.image(poster_url[1])
-        with col2:
-            st.text(recommendation_books[2])
-            st.image(poster_url[2])
-        with col3:
-            st.text(recommendation_books[3])
-            st.image(poster_url[3])
-        with col4:
-            st.text(recommendation_books[4])
-            st.image(poster_url[4])
-        with col5:
-            st.text(recommendation_books[5])
-            st.image(poster_url[5])
+        st.markdown("<div class='recommendation-title'>You might also like:</div>", unsafe_allow_html=True)
+        cols = st.columns(5)
+        for i in range(1, 6):
+            with cols[i-1]:
+                st.image(poster_url[i], use_column_width=True)
+                st.caption(recommendation_books[i])
     else:
         st.warning("No recommendations found.")
